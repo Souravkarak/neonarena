@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Title/description injected by JS from game data -->
+  <title id="pageTitle">Loading… – NeonArena</title>
+  <meta id="metaDesc" name="description" content="" />
+  <meta name="robots" content="index, follow" />
+  <link id="canonical" rel="canonical" href="" />
+
+  <!-- Open Graph (updated by JS) -->
+  <meta id="ogTitle"  property="og:title" content="" />
+  <meta id="ogDesc"   property="og:description" content="" />
+  <meta id="ogImage"  property="og:image" content="" />
+  <meta property="og:type" content="website" />
+
+  <!-- Schema (injected by JS) -->
+  <script id="gameSchema" type="application/ld+json"></script>
+
+  <style>
+    /* ── TOKENS (same palette as index) ── */
+    :root {
+      --bg:#080b14; --bg2:#0d1120; --bg3:#111827; --surface:#161d2f;
+      --border:#1e2a45; --cyan:#00f5d4; --pink:#f700ff;
+      --yellow:#ffe94a; --text:#e8eaf6; --muted:#6b7a99;
+      --font-head:'Orbitron',sans-serif; --font-body:'Rajdhani',sans-serif;
+      --radius:10px; --glow-c:0 0 18px rgba(0,245,212,.45);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6;overflow-x:hidden;}
+    a{color:inherit;text-decoration:none;}
+    img{display:block;max-width:100%;}
+    ul{list-style:none;}
+    button{cursor:pointer;border:none;background:none;font-family:var(--font-body);}
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+    ::-webkit-scrollbar{width:6px;}
+    ::-webkit-scrollbar-track{background:var(--bg2);}
+    ::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:3px;}
+    .container{max-width:1280px;margin:0 auto;padding:0 20px;}
+
+    /* HEADER */
+    header{position:sticky;top:0;z-index:100;background:rgba(8,11,20,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px;}
+    .logo{font-family:var(--font-head);font-size:1.45rem;font-weight:900;letter-spacing:.08em;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+    .logo span{color:var(--yellow);-webkit-text-fill-color:var(--yellow);}
+    nav ul{display:flex;gap:4px;}
+    nav a{display:block;padding:6px 14px;font-weight:600;font-size:.9rem;letter-spacing:.05em;color:var(--muted);border-radius:6px;transition:color .2s,background .2s;text-transform:uppercase;}
+    nav a:hover{color:var(--cyan);background:rgba(0,245,212,.08);}
+    .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:13px 28px;border-radius:8px;transition:transform .15s,box-shadow .2s,background .2s;cursor:pointer;}
+    .btn:hover{transform:translateY(-2px);}
+    .btn-primary{background:linear-gradient(135deg,var(--cyan),#00b4d8);color:#000;box-shadow:0 0 22px rgba(0,245,212,.4);}
+    .btn-primary:hover{box-shadow:0 0 36px rgba(0,245,212,.7);}
+    .btn-ghost{border:1px solid var(--border);color:var(--text);}
+    .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+
+    /* BREADCRUMB */
+    .breadcrumb{padding:14px 0;font-size:.82rem;color:var(--muted);}
+    .breadcrumb a{color:var(--muted);transition:color .15s;}
+    .breadcrumb a:hover{color:var(--cyan);}
+    .breadcrumb span{color:var(--cyan);margin:0 6px;}
+
+    /* GAME PAGE LAYOUT */
+    .game-page{padding:30px 0 70px;}
+    .game-layout{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start;}
+
+    /* GAME EMBED AREA */
+    .game-main{}
+    .game-window{
+      position:relative;
+      background:var(--bg3);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      aspect-ratio:16/9;
+    }
+    .game-window iframe{width:100%;height:100%;border:none;display:block;}
+    .game-cover{
+      position:absolute;inset:0;
+      background:var(--bg3);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:20px;
+      cursor:pointer;
+      transition:opacity .3s;
+    }
+    .game-cover img{
+      position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      opacity:.4;
+    }
+    .cover-play{
+      position:relative;z-index:1;
+      width:80px;height:80px;
+      background:linear-gradient(135deg,var(--cyan),#00b4d8);
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 40px rgba(0,245,212,.6);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .cover-play:hover{transform:scale(1.1);box-shadow:0 0 60px rgba(0,245,212,.8);}
+    .cover-play svg{width:32px;height:32px;fill:#000;margin-left:5px;}
+    .cover-label{position:relative;z-index:1;font-family:var(--font-head);font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text);}
+
+    /* GAME CONTROLS BAR */
+    .game-controls{
+      display:flex;align-items:center;gap:10px;
+      padding:12px 0;
+      flex-wrap:wrap;
+    }
+    .ctrl-btn{
+      display:flex;align-items:center;gap:6px;
+      padding:7px 14px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:6px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--muted);transition:color .2s,border-color .2s;
+    }
+    .ctrl-btn:hover{color:var(--cyan);border-color:rgba(0,245,212,.4);}
+    #fullscreenBtn.active{color:var(--cyan);}
+
+    /* GAME INFO */
+    .game-info-section{margin-top:10px;}
+    .game-info-section h1{
+      font-family:var(--font-head);
+      font-size:clamp(1.5rem,3vw,2.2rem);
+      font-weight:900;letter-spacing:.04em;
+      margin-bottom:10px;
+    }
+    .game-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+    .tag{
+      display:inline-block;
+      font-family:var(--font-head);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+      padding:4px 12px;border-radius:4px;
+      background:rgba(0,245,212,.1);border:1px solid rgba(0,245,212,.25);color:var(--cyan);
+    }
+    .tag.cat{background:rgba(247,0,255,.1);border-color:rgba(247,0,255,.25);color:var(--pink);}
+    .game-description{color:var(--muted);font-size:1rem;line-height:1.75;margin-bottom:24px;}
+
+    .game-stats-row{
+      display:flex;gap:24px;flex-wrap:wrap;
+      padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+      margin-bottom:24px;
+    }
+    .gstat{text-align:center;}
+    .gstat-val{font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--cyan);}
+    .gstat-label{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+
+    /* SIDEBAR */
+    .game-sidebar{}
+    .sidebar-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);overflow:hidden;margin-bottom:20px;
+    }
+    .sidebar-card-head{
+      padding:14px 18px;
+      background:linear-gradient(90deg,rgba(0,245,212,.06),transparent);
+      border-bottom:1px solid var(--border);
+      font-family:var(--font-head);font-size:.72rem;font-weight:700;
+      letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);
+    }
+    .sidebar-card-body{padding:16px 18px;}
+
+    /* HOW TO PLAY */
+    .how-list{display:flex;flex-direction:column;gap:12px;}
+    .how-item{display:flex;gap:12px;align-items:flex-start;}
+    .how-num{
+      flex-shrink:0;width:28px;height:28px;
+      background:linear-gradient(135deg,var(--cyan),#00b4d8);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-family:var(--font-head);font-size:.7rem;font-weight:800;color:#000;
+      margin-top:2px;
+    }
+    .how-text{font-size:.88rem;color:var(--muted);}
+
+    /* RELATED GAMES */
+    .related-list{display:flex;flex-direction:column;gap:12px;}
+    .related-item{
+      display:flex;gap:12px;align-items:center;
+      cursor:pointer;border-radius:8px;padding:8px;
+      border:1px solid transparent;transition:border-color .2s,background .2s;
+    }
+    .related-item:hover{border-color:var(--border);background:rgba(255,255,255,.03);}
+    .related-thumb{width:72px;height:45px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--bg3);}
+    .related-thumb img{width:100%;height:100%;object-fit:cover;}
+    .related-title{font-family:var(--font-head);font-size:.72rem;font-weight:700;letter-spacing:.05em;margin-bottom:3px;}
+    .related-cat{font-size:.7rem;color:var(--cyan);}
+
+    /* SCORE SUBMIT (sidebar) */
+    .score-form{display:flex;flex-direction:column;gap:10px;}
+    .score-form input{
+      background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+      padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:.9rem;outline:none;
+      transition:border-color .2s;
+    }
+    .score-form input:focus{border-color:var(--cyan);}
+
+    /* FOOTER minimal */
+    footer{background:var(--bg2);border-top:1px solid var(--border);padding:28px 0;}
+    .footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.82rem;}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--cyan);color:var(--text);padding:12px 20px;border-radius:8px;font-size:.9rem;transform:translateY(100px);opacity:0;transition:transform .3s,opacity .3s;z-index:999;box-shadow:var(--glow-c);}
+    #toast.show{transform:translateY(0);opacity:1;}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .game-layout{grid-template-columns:1fr;}
+      .game-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    }
+    @media(max-width:600px){
+      nav{display:none;}
+      .game-sidebar{grid-template-columns:1fr;}
+    }
+
+    /* RATING STARS */
+    .star-rating{display:flex;gap:4px;margin-bottom:16px;}
+    .star{font-size:1.4rem;cursor:pointer;color:var(--border);transition:color .15s;}
+    .star.lit,.star:hover~.star{color:var(--border);}
+    .star-rating:hover .star{color:var(--yellow);}
+    .star-rating .star:hover~.star{color:var(--border);}
+    .star.selected{color:var(--yellow);}
+    .rating-count{font-size:.8rem;color:var(--muted);margin-left:8px;align-self:center;}
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">Neon<span>Arena</span></a>
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#categories">Categories</a></li>
+          <li><a href="index.html#featured">Featured</a></li>
+          <li><a href="index.html#leaderboard">Leaderboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="game-page">
+  <div class="container">
+
+    <!-- Breadcrumb (SEO) -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="index.html#categories" id="bcCat">Games</a>
+      <span>›</span>
+      <span id="bcGame" aria-current="page">Loading…</span>
+    </nav>
+
+    <div class="game-layout">
+      <!-- LEFT: game embed -->
+      <div class="game-main">
+        <!-- Embedded game window -->
+        <div class="game-window" id="gameWindow">
+          <div class="game-cover" id="gameCover" onclick="launchGame()" role="button" tabindex="0" aria-label="Click to play">
+            <img id="coverImg" src="" alt="" loading="lazy" />
+            <div class="cover-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <span class="cover-label">Click to Play</span>
+          </div>
+        </div>
+
+        <!-- Controls bar -->
+        <div class="game-controls">
+          <button class="ctrl-btn" id="fullscreenBtn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            Fullscreen
+          </button>
+          <button class="ctrl-btn" onclick="shareGame()" aria-label="Share game">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+          <button class="ctrl-btn" onclick="reportGame()" aria-label="Report issue">⚑ Report</button>
+          <span style="margin-left:auto;color:var(--muted);font-size:.78rem;" id="playCount"></span>
+        </div>
+
+        <!-- Game info below embed -->
+        <section class="game-info-section">
+          <div class="game-tags" id="gameTags"></div>
+          <h1 id="gameTitle">Loading…</h1>
+
+          <!-- Star rating -->
+          <div class="star-rating" id="starRating" aria-label="Rate this game">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data--v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+            <span class="rating-count" id="ratingCount"></span>
+          </div>
+
+          <div class="game-stats-row">
+            <div class="gstat"><div class="gstat-val" id="statPlays">—</div><div class="gstat-label">Plays</div></div>
+            <div class="gstat"><div class="gstat-val" id="statRating">—</div><div class="gstat-label">Rating</div></div>
+            <div class="gstat"><div class="gstat-val" id="statCat">—</div><div class="gstat-label">Category</div></div>
+            <div class="gstat"><div class="gstat-val">Free</div><div class="gstat-label">Price</div></div>
+          </div>
+
+          <p class="game-description" id="gameDesc"></p>
+        </section>
+      </div>
+
+      <!-- RIGHT: sidebar -->
+      <aside class="game-sidebar" aria-label="Game information sidebar">
+        <!-- How to Play -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-head">🎮 How to Play</div>
+          <div class="sidebar-card-body">
+            <div class="how-list" id="howToPlay"></div>
+          </div>
+        </div>
+
+        <!-- Submit Score -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-head">🏆 Submit Score</div>
+          <div class="sidebar-card-body">
+            <div class="score-form">
+              <input type="text" id="sName" placeholder="Your gamer tag…" maxlength="20" />
+              <input type="number" id="sScore" placeholder="Your score…" />
+              <button class="btn btn-primary" onclick="submitScore()" style="width:100%;justify-content:center;">Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Related Games -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-head">🕹️ Related Games</div>
+          <div class="sidebar-card-body">
+            <div class="related-list" id="relatedGames"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 <a href="index.html" style="color:var(--cyan)">NeonArena</a> · Free Online Games</span>
+      <span>No download · No sign-up · Play instantly</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- JS ─────────────────────────────────────────────────── -->
+<script>
+// ── GAME DATA (same as index – in production use a shared API/module) ──
+const GAMES = [
+  {
+    id:'neon-dash', title:'Neon Dash', cat:'Action', plays:148200, rating:4.8, badge:'hot',
+    img:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80',
+    desc:'Race through a neon-lit cyber city, dodge laser walls, and collect power-ups in this adrenaline-fueled endless runner. Set high scores, unlock new skins, and challenge friends on the global leaderboard. Easy to learn, impossible to master.',
+    howToPlay:[
+      'Use Arrow Keys or WASD to move your character.',
+      'Dodge the incoming neon obstacles and laser walls.',
+      'Collect cyan orbs to boost your score multiplier.',
+      'Survive as long as possible to climb the leaderboard!'
+    ],
+    // Sample HTML5 game embed (using an open iframe-able game)
+    embedUrl:'https://www.crazygames.com/embed/color-tunnel'
+  },
+  {
+    id:'turbo-circuit', title:'Turbo Circuit', cat:'Racing', plays:92400, rating:4.6, badge:'top',
+    img:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80',
+    desc:'High-octane circuit racing across neon-drenched futuristic tracks. Upgrade your car, master hairpin turns, and leave rivals in your wake. Three difficulty levels for all skill types.',
+    howToPlay:[
+      'Use Arrow Keys to steer, accelerate and brake.',
+      'Hold Shift to activate nitro boost.',
+      'Avoid track barriers – they slow you down.',
+      'Finish top 3 to unlock the next circuit.'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/moto-x3m'
+  },
+  {
+    id:'block-puzzler', title:'Block Puzzler', cat:'Puzzle', plays:210500, rating:4.9, badge:'top',
+    img:'https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=800&q=80',
+    desc:'The classic block puzzle, reimagined with a cyberpunk aesthetic and 200+ handcrafted levels. Clear rows to score, use special blocks wisely, and chase that perfect clear bonus.',
+    howToPlay:[
+      'Drag and drop blocks onto the board grid.',
+      'Fill complete rows or columns to clear them.',
+      'Earn bonus points for multi-line clears.',
+      'The game ends when no more blocks can be placed.'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/1010-deluxe'
+  },
+  {
+    id:'pixel-invaders', title:'Pixel Invaders', cat:'Arcade', plays:75300, rating:4.5, badge:'new',
+    img:'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&q=80',
+    desc:'A love letter to the golden age of arcades. Defend Earth from relentless alien armadas in this retro-style shooter with modern particle effects, boss battles, and daily challenge modes.',
+    howToPlay:[
+      'Move with Arrow Keys / WASD.',
+      'Press Space to fire your laser cannon.',
+      'Destroy all aliens before they reach the bottom.',
+      'Watch out for boss waves every 5th level!'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/space-invaders'
+  },
+  {
+    id:'shadow-strike', title:'Shadow Strike', cat:'Action', plays:63100, rating:4.4, badge:'new',
+    img:'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&q=80',
+    desc:'A stealth-action masterpiece set in neon cyberpunk back alleys. Chain silent takedowns, hack terminals, and escape before the alarm triggers. 15 hand-designed levels.',
+    howToPlay:[
+      'Move with WASD, sneak behind enemies to take them down.',
+      'Press E to interact with terminals and doors.',
+      'Stay in shadows – the light meter is your enemy.',
+      'Complete all objectives before heading to the exit.'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/stickman-supreme-duelist-2'
+  },
+  {
+    id:'drift-king', title:'Drift King', cat:'Racing', plays:88700, rating:4.7, badge:'hot',
+    img:'https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=800&q=80',
+    desc:'Master the perfect drift across 20 wickedly designed tracks. Score style points for long slides, near-misses, and chained combos. The reigning Drift King title awaits.',
+    howToPlay:[
+      'Accelerate with Up Arrow / W.',
+      'Tap Left/Right to initiate a drift.',
+      'Hold the drift angle for maximum style points.',
+      'Beat the target score on each track to progress.'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/madalin-stunt-cars-2'
+  },
+  {
+    id:'mind-maze', title:'Mind Maze', cat:'Puzzle', plays:114000, rating:4.8, badge:'',
+    img:'https://images.unsplash.com/photo-1577041677443-8bbf4ca5e3b9?w=800&q=80',
+    desc:'Navigate through intricate holographic labyrinths that shift and morph as you progress. 80 brain-bending levels with optional challenge modes for puzzle veterans.',
+    howToPlay:[
+      'Use Arrow Keys to navigate the maze.',
+      'Find the glowing exit portal to advance.',
+      'Collect all data shards for a bonus star.',
+      'Some walls are illusory – walk through them!'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/bob-the-robber'
+  },
+  {
+    id:'galaxy-blaster', title:'Galaxy Blaster', cat:'Arcade', plays:55800, rating:4.3, badge:'new',
+    img:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800&q=80',
+    desc:'Blast through alien armadas in the far reaches of deep space. Upgrade your ship\'s weapons, shields, and engines between waves. Survive the final boss gauntlet for the true ending.',
+    howToPlay:[
+      'Move your ship with Arrow Keys / WASD.',
+      'Auto-fire is enabled – just aim at enemies!',
+      'Pick up power-ups dropped by defeated ships.',
+      'Spend credits between waves on upgrades.'
+    ],
+    embedUrl:'https://www.crazygames.com/embed/asteroids'
+  }
+];
+
+// ── INIT ──────────────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+const gameId = params.get('id') || 'neon-dash';
+const game   = GAMES.find(g => g.id === gameId) || GAMES[0];
+
+// Inject SEO meta
+document.getElementById('pageTitle').textContent    = `${game.title} – Play Free Online | NeonArena`;
+document.getElementById('metaDesc').content         = `Play ${game.title} free online at NeonArena. ${game.desc.slice(0,120)}…`;
+document.getElementById('canonical').href           = `https://neonarena.games/games/${game.id}`;
+document.getElementById('ogTitle').content          = `${game.title} – NeonArena`;
+document.getElementById('ogDesc').content           = game.desc.slice(0,160);
+document.getElementById('ogImage').content          = game.img;
+
+// JSON-LD schema for game
+document.getElementById('gameSchema').textContent = JSON.stringify({
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name": game.title,
+  "description": game.desc,
+  "genre": game.cat,
+  "url": `https://neonarena.games/games/${game.id}`,
+  "image": game.img,
+  "aggregateRating":{
+    "@type":"AggregateRating",
+    "ratingValue": game.rating,
+    "bestRating":"5",
+    "worstRating":"1",
+    "ratingCount": Math.floor(game.plays * 0.04)
+  },
+  "offers":{
+    "@type":"Offer",
+    "price":"0",
+    "priceCurrency":"USD",
+    "availability":"https://schema.org/InStock"
+  },
+  "publisher":{"@type":"Organization","name":"NeonArena","url":"https://neonarena.games"}
+});
+
+// Fill UI
+document.getElementById('coverImg').src      = game.img;
+document.getElementById('coverImg').alt      = `${game.title} gameplay screenshot`;
+document.getElementById('gameTitle').textContent = game.title;
+document.getElementById('gameDesc').textContent  = game.desc;
+document.getElementById('bcGame').textContent    = game.title;
+document.getElementById('bcCat').textContent     = game.cat + ' Games';
+document.title = `${game.title} – Play Free | NeonArena`;
+
+// Stats
+const plays = game.plays >= 1e6
+  ? (game.plays/1e6).toFixed(1)+'M'
+  : (game.plays/1e3).toFixed(0)+'K';
+document.getElementById('statPlays').textContent  = plays;
+document.getElementById('statRating').textContent = game.rating+'★';
+document.getElementById('statCat').textContent    = game.cat;
+document.getElementById('playCount').textContent  = `▶ ${plays} plays`;
+document.getElementById('ratingCount').textContent = `${game.rating}/5 (${Math.floor(game.plays*0.04).toLocaleString()} ratings)`;
+
+// Tags
+document.getElementById('gameTags').innerHTML =
+  `<span class="tag cat">${game.cat}</span><span class="tag">Free</span><span class="tag">Browser</span><span class="tag">Mobile-Friendly</span>`;
+
+// How to play
+document.getElementById('howToPlay').innerHTML =
+  game.howToPlay.map((step,i)=>`
+    <div class="how-item">
+      <div class="how-num">${i+1}</div>
+      <p class="how-text">${step}</p>
+    </div>`).join('');
+
+// Related games (same category, excluding self)
+const related = GAMES.filter(g => g.cat === game.cat && g.id !== game.id).slice(0,4);
+document.getElementById('relatedGames').innerHTML = related.map(g=>`
+  <div class="related-item" onclick="location.href='game.html?id=${g.id}'" role="button" tabindex="0" aria-label="Play ${g.title}">
+    <div class="related-thumb">
+      <img src="${g.img}" alt="${g.title}" loading="lazy" width="72" height="45" />
+    </div>
+    <div>
+      <div class="related-title">${g.title}</div>
+      <div class="related-cat">${g.cat}</div>
+    </div>
+  </div>`).join('');
+
+// Star rating
+let userRating = parseInt(localStorage.getItem('rating_'+gameId)||'0');
+const stars = document.querySelectorAll('.star');
+function paintStars(n) {
+  stars.forEach((s,i)=> s.classList.toggle('selected', i<n));
+}
+paintStars(userRating);
+stars.forEach((s,i)=>{
+  s.addEventListener('click',()=>{
+    userRating = i+1;
+    localStorage.setItem('rating_'+gameId, userRating);
+    paintStars(userRating);
+    showToast('⭐ Thanks for rating!');
+  });
+  s.addEventListener('mouseenter',()=>paintStars(i+1));
+  s.addEventListener('mouseleave',()=>paintStars(userRating));
+});
+
+// ── LAUNCH GAME ───────────────────────────────────────────
+function launchGame() {
+  const cover  = document.getElementById('gameCover');
+  const window_ = document.getElementById('gameWindow');
+  // Remove cover, insert iframe
+  cover.style.opacity = '0';
+  setTimeout(()=>{
+    cover.remove();
+    const iframe = document.createElement('iframe');
+    iframe.src    = game.embedUrl;
+    iframe.title  = `Play ${game.title} – NeonArena`;
+    iframe.allow  = 'fullscreen; autoplay';
+    iframe.setAttribute('allowfullscreen','');
+    iframe.setAttribute('loading','lazy');
+    window_.appendChild(iframe);
+  }, 300);
+  // Increment play counter
+  const key = 'plays_'+gameId;
+  localStorage.setItem(key, (parseInt(localStorage.getItem(key)||'0')+1));
+}
+
+// ── FULLSCREEN ────────────────────────────────────────────
+function toggleFullscreen() {
+  const el = document.getElementById('gameWindow');
+  if (!document.fullscreenElement) {
+    el.requestFullscreen && el.requestFullscreen();
+  } else {
+    document.exitFullscreen && document.exitFullscreen();
+  }
+  document.getElementById('fullscreenBtn').classList.toggle('active');
+}
+
+// ── SHARE ─────────────────────────────────────────────────
+function shareGame() {
+  const url = `https://neonarena.games/games/${game.id}`;
+  if (navigator.share) {
+    navigator.share({ title: `Play ${game.title} on NeonArena`, url });
+  } else {
+    navigator.clipboard.writeText(url).then(()=> showToast('🔗 Link copied!'));
+  }
+}
+
+function reportGame() { showToast('⚑ Report submitted. Thanks!'); }
+
+// ── SUBMIT SCORE ──────────────────────────────────────────
+function submitScore() {
+  const name  = document.getElementById('sName').value.trim();
+  const score = parseInt(document.getElementById('sScore').value);
+  if (!name || isNaN(score) || score < 1) { showToast('⚠️ Enter a valid name and score'); return; }
+  const scores = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+  scores.push({ name, score, emoji:'😎', game: game.title, ts: Date.now() });
+  localStorage.setItem('leaderboard', JSON.stringify(scores));
+  document.getElementById('sName').value  = '';
+  document.getElementById('sScore').value = '';
+  showToast('🏆 Score submitted!');
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── KEYBOARD on cover ─────────────────────────────────────
+document.getElementById('gameCover') &&
+  document.getElementById('gameCover').addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' ') launchGame();
+  });
+</script>
+</body>
+</html>
